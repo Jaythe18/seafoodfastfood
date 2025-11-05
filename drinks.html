@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Products</title>
+    <link rel="stylesheet" href="family.css">
+</head>
+<body>            
+    <div class="container"></div>
+        <header>
+            <div class="title">PRODUCT LIST</div>
+            <div class="menu">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="product3.html">Product</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+            <div id="session-area" style="margin:8px 16px"></div>
+            <nav class="size-links">
+                <a href="family.html">Family Size</a>
+                <a href="2person.html">2 Person</a>
+                <a href="solo.html">Solo</a>
+                <a href="drinks.html">Drinks</a>
+            </nav>
+            <div class="icon-cart">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7H7.312"/>
+                </svg>
+                <span>0</span>
+            </div>
+        </header>
+    <div id="family" style="padding-top:20px;">
+        <div class="panel">
+            <div class="listProduct">
+                <div class="item">
+                    <a href="#family"><img src="coke.jpg" alt="Marcoriano Seafood Platter"></a>
+                    <h3>Coke</h3>
+                    <div class="price">₱40</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+
+                <div class="item">
+                    <a href="#family"><img src="sprite.webp" alt="Seafood Platter"></a>
+                    <h3>Sprite</h3>
+                    <div class="price">₱40</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+
+                <div class="item">
+                    <a href="#family"><img src="mountain dew.jpg" alt="1st Dish"></a>
+                    <h3>Mountain dew</h3>
+                    <div class="price">₱40</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+
+                <div class="item">
+                    <a href="#family"><img src="pineapple juice.jpg" alt="3sudan"></a>
+                    <h3>Pineapple Juice</h3>
+                    <div class="price">₱30</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+
+                <div class="item">
+                    <a href="#family"><img src="mango.jpg" alt="3sudan"></a>
+                    <h3>Mango Juice</h3>
+                    <div class="price">₱30</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+
+                <div class="item">
+                    <a href="#family"><img src="water.jpeg" alt="3sudan"></a>
+                    <h3>Water</h3>
+                    <div class="price">₱5</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+<script src="cart.js"></script>
+<script>
+// simple page fade transition
+document.documentElement.classList.add('js-enabled');
+window.addEventListener('load', ()=> document.body.classList.add('visible'));
+document.addEventListener('click', (e)=>{
+    const a = e.target.closest('a');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(href && !href.startsWith('http') && href.endsWith('.html')){
+        e.preventDefault();
+        document.body.classList.add('fade-out');
+        setTimeout(()=> window.location = href, 280);
+    }
+});
+</script>
+<script src="error-logger.js"></script>
+<script src="assets/session-widget.js"></script>
+<script src="assets/blur-bg.js"></script>

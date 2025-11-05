@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="login.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"> 
+    <title>Login your account</title>
+</head>
+<body>
+    <form id="authForm" novalidate>
+      <div class="parent"><h1 id="formTitle">Welcome</h1></div>
+
+      <div id="alert" style="display:none;margin-bottom:12px"></div>
+
+      <div class="mb-3">
+        <label for="username" class="form-label">Username:</label>
+        <input type="text" id="username" name="username" class="form-control" required>
+      </div>
+
+      <div class="mb-3" id="emailRow" style="display:none">
+        <label for="email" class="form-label">Email:</label>
+        <input type="email" id="email" name="email" class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password:</label>
+        <input type="password" id="password" name="password" class="form-control" required>
+      </div>
+
+      <div class="mb-3" id="confirmRow" style="display:none">
+        <label for="confirmPassword" class="form-label">Confirm password:</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" class="form-control">
+      </div>
+
+      <div class="form-check mb-3">
+        <input type="checkbox" id="rememberMe" name="rememberMe" class="form-check-input">
+        <label for="rememberMe" class="form-check-label">Remember me</label>
+      </div>
+
+      <div class="d-flex justify-content-between mb-3" style="margin-top: 10px;">
+        <a href="#" id="forgotLink" style="margin-right: 15px; text-decoration: none;">Forgot password?</a>
+        <a href="#" id="toggleCreate" style="text-decoration: none;">Create account</a>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-success w-100">Log in</button>
+    </form>
+
+    <script>
+    (function(){
+      const USERS_KEY = 'site_users_v1';
+      const SESSION_KEY = 'site_session_v1';
+
+      function getUsers(){
+        try{return JSON.parse(localStorage.getItem(USERS_KEY))||[];}catch(e){return []}
+      }
+      function saveUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+      async function hashPassword(p){
+        const enc = new TextEncoder();
+        const data = enc.encode(p);
+        const hash = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      }
+
+      const form = document.getElementById('authForm');
+      const toggle = document.getElementById('toggleCreate');
+      const emailRow = document.getElementById('emailRow');
+      const confirmRow = document.getElementById('confirmRow');
+      const formTitle = document.getElementById('formTitle');
+      const submitBtn = document.getElementById('submitBtn');
+      const alertBox = document.getElementById('alert');
+
+      let mode = 'login'; // or 'register'
+
+      function showAlert(msg, type='danger'){
+        alertBox.style.display = msg ? 'block' : 'none';
+        alertBox.innerHTML = msg ? `<div class="alert alert-${type}">${msg}</div>` : '';
+      }
+
+      toggle.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if(mode === 'login'){
+          mode = 'register';
+          emailRow.style.display = '';
+          confirmRow.style.display = '';
+          formTitle.textContent = 'Create account';
+          submitBtn.textContent = 'Create account';
+          toggle.textContent = 'Back to login';
+          showAlert('');
+        } else {
+          mode = 'login';
+          emailRow.style.display = 'none';
+          confirmRow.style.display = 'none';
+          formTitle.textContent = 'Welcome — Log in';
+          submitBtn.textContent = 'Log in';
+          toggle.textContent = 'Create account';
+          showAlert('');
+        }
+      });
+
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        showAlert('');
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const email = document.getElementById('email').value.trim();
+        const confirm = document.getElementById('confirmPassword').value;
+
+        if(!username || !password){ showAlert('Please enter username and password.'); return; }
+
+        const users = getUsers();
+
+        if(mode === 'register'){
+          if(!email){ showAlert('Please enter an email for registration.'); return; }
+          if(password !== confirm){ showAlert('Passwords do not match.'); return; }
+          if(users.find(u=>u.username.toLowerCase()===username.toLowerCase() || (u.email && u.email.toLowerCase()===email.toLowerCase()))){
+            showAlert('A user with that username or email already exists.'); return;
+          }
+          const hash = await hashPassword(password);
+          users.push({username, email, hash});
+          saveUsers(users);
+          showAlert('Account created successfully — you are now logged in.', 'success');
+          localStorage.setItem(SESSION_KEY, JSON.stringify({username, email}));
+          setTimeout(()=> window.location.href = 'index.html', 800);
+          return;
+        }
+
+        // login mode
+        const user = users.find(u=>u.username.toLowerCase()===username.toLowerCase() || (u.email && u.email.toLowerCase()===username.toLowerCase()));
+        if(!user){ showAlert('User not found. You can create an account.'); return; }
+        const hash = await hashPassword(password);
+        if(hash !== user.hash){ showAlert('Incorrect password.'); return; }
+
+  // success
+  localStorage.setItem(SESSION_KEY, JSON.stringify({username: user.username, email: user.email}));
+  showAlert('Login successful — redirecting...', 'success');
+  setTimeout(()=> window.location.href = 'index.html', 600);
+      });
+
+      // If remembered session, redirect
+      try{
+  const sess = JSON.parse(localStorage.getItem(SESSION_KEY));
+  if(sess && sess.username){ setTimeout(()=> window.location.href = 'index.html', 300); }
+      }catch(e){}
+
+    })();
+    </script>
+  <script src="assets/blur-bg.js"></script>
+</body>
+</html>

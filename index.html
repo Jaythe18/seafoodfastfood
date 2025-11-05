@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>welcome</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script>
+            // Redirect to login if no session exists so users see the login first.
+            (function(){
+                try{
+                    // allow opt-out by adding ?no-login=1 to the URL for debugging
+                    if(location.search.indexOf('no-login=1')!==-1) return;
+                    const sess = localStorage.getItem('site_session_v1');
+                    if(!sess){
+                        // replace so back button doesn't loop
+                        window.location.replace('login.html');
+                    }
+                }catch(e){/* ignore errors */}
+            })();
+        </script>
+    <link rel="stylesheet" href="website3.css">
+</head>
+<body>
+    <div class="main">
+        <div class="navbar">
+            <div class="icon">
+                <h2 class="logo">Seafood's<br>Fast<br>Food</h2>
+            </div>
+
+            <div class="menu">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="product3.html">Product</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+
+            <div class="search">
+                <input class="srch" type="search" name="" placeholder="Type To text">
+                <a href="#"><button class="btn">Search</button></a>
+            </div>
+            <div id="session-area"></div>
+        </div>
+                        <div class="content">
+                                <h1>“From the ocean to your plate, <br>always fresh, always flavorful.”</h1>
+                        </div>
+
+                        <!-- Centered product showcase -->
+                        <section class="home-products">
+                            <div class="products-grid">
+                                <article class="product-card">
+                                    <div class="product-media"><img src="1st dish.webp" alt="Signature Platter"></div>
+                                    <div class="product-body">
+                                        <h4>Signature Seafood Platter</h4>
+                                        <p class="price">₱899</p>
+                                        <a class="product-btn" href="product3.html">View</a>
+                                    </div>
+                                </article>
+
+                                <article class="product-card">
+                                    <div class="product-media"><img src="1491748.jpg" alt="Grilled Favorites"></div>
+                                    <div class="product-body">
+                                        <h4>Grilled Favorites</h4>
+                                        <p class="price">₱599</p>
+                                        <a class="product-btn" href="product3.html">View</a>
+                                    </div>
+                                </article>
+
+                                <article class="product-card">
+                                    <div class="product-media"><img src="MARCORIANO-SEAFOOD-PLATTERS.jpg" alt="Party Platters"></div>
+                                    <div class="product-body">
+                                        <h4>Party Platter</h4>
+                                        <p class="price">₱1299</p>
+                                        <a class="product-btn" href="product3.html">View</a>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </section>
+                </div>
+        </div> 
+    <script src="assets/session-widget.js"></script>
+    <script src="assets/blur-bg.js"></script>
+</body>
+</html>

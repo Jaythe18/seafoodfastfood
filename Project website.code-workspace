@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../WEBSITE!!!"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "Project website"
+	}
+}

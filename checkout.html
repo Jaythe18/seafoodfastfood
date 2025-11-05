@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Checkout</title>
+    <style>
+      body{font-family:system-ui,Arial;max-width:900px;margin:24px auto;padding:16px}
+      .cart-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+      .cart-item img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+      .summary{margin-top:16px;font-weight:700}
+      form{margin-top:20px;display:grid;gap:10px}
+      input,button{padding:10px;border-radius:8px;border:1px solid #ddd}
+      button{background:linear-gradient(90deg,#ff7a00,#ff4b00);color:#fff;border:0}
+      .empty{color:#666}
+      pre.json {background:#f6ffef;border:1px solid #e2f7d6;padding:12px;border-radius:8px;overflow:auto}
+      .receipt h2{margin:0 0 8px}
+      table.receipt-table{width:100%;border-collapse:collapse;margin-bottom:12px}
+      table.receipt-table th, table.receipt-table td{padding:8px;border-bottom:1px solid #eee}
+  .continue-btn{display:inline-block;padding:10px 14px;border-radius:8px;background:linear-gradient(90deg,#1fae6a,#07b875);color:#fff;text-decoration:none;font-weight:700}
+  .continue-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(7,184,117,0.12)}
+    </style>
+  </head>
+  <body>
+  <div id="session-area" style="margin-bottom:12px"></div>
+  <h1>Checkout</h1>
+    <div id="cart-root"></div>
+    <div id="checkout-form"></div>
+
+    <script>
+    (function(){
+      const KEY = 'site_cart_v1';
+      function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+      function format(n){return '₱'+Number(n).toLocaleString()}
+      function esc(s){if(!s) return ''; return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;" })[c])}
+
+      const cart = load();
+      const root = document.getElementById('cart-root');
+      const formWrap = document.getElementById('checkout-form');
+
+      if(!cart || cart.length===0){ root.innerHTML = '<div class="empty">Your cart is empty.</div>'; return; }
+
+      let total=0;
+      cart.forEach(it=>{
+        total += (it.price||0) * (it.qty||1);
+        const el = document.createElement('div');
+        el.className='cart-item';
+        el.innerHTML = `
+          <img src="${esc(it.img)}" alt="">
+          <div>
+            <div>${esc(it.name)}</div>
+            <div>${esc(it.qty)} × ${format(it.price)}</div>
+          </div>
+          <div style="margin-left:auto">${format((it.price||0)*(it.qty||1))}</div>
+        `;
+        root.appendChild(el);
+      });
+
+      const summary = document.createElement('div'); summary.className='summary'; summary.textContent = 'Total: ' + format(total); root.appendChild(summary);
+
+        formWrap.innerHTML = `
+          <form id="theForm">
+            <input name="name" placeholder="Full name" required>
+            <input name="email" placeholder="Email" type="email" required>
+            <input name="address" placeholder="Delivery address" required>
+            <input name="phone" placeholder="Phone number (for delivery)" required>
+
+            <div style="margin:8px 0">
+              <div style="font-weight:700;margin-bottom:6px">Payment method</div>
+              <label style="margin-right:12px"><input type="radio" name="paymentMethod" value="Gcash" required> GCash</label>
+              <label><input type="radio" name="paymentMethod" value="PayMaya"> PayMaya</label>
+            </div>
+
+            <input name="paymentRef" placeholder="Payment reference (required)" required>
+
+            <button type="submit">Place order</button>
+          </form>
+        `;
+
+      function renderReceipt(order){
+        const rows = order.items.map(it=>{
+          const line = (it.price||0)*(it.qty||1);
+          return `<tr><td><img src="${esc(it.img)}" style="width:48px;height:48px;object-fit:cover;border-radius:6px"></td><td>${esc(it.name)}</td><td style="text-align:center">${esc(it.qty)}</td><td style="text-align:right">${format(it.price)}</td><td style="text-align:right">${format(line)}</td></tr>`
+        }).join('');
+
+  // Use a stable check icon instead of an animated/loading spinner
+  const gcashIcon = `<svg width="28" height="28" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#07b875"/><path d="M8.5 12.5l2.2 2.2 4.8-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const paymayaIcon = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="14" rx="2" stroke="#0057b8" stroke-width="1.6"/><path d="M7 9h10" stroke="#0057b8" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+        // show payment instructions and a readonly input with provided payment reference
+        const paymentInstructions = order.paymentMethod === 'PayMaya' ?
+          `<div style="margin:8px 0;padding:10px;border-radius:8px;background:#fff4e6;border:1px solid #ffe0c2;display:flex;align-items:center;gap:10px">${paymayaIcon}<div>Pay via <strong>PayMaya</strong> to account: <strong>0917-XXX-XXXX</strong>.<div style="margin-top:8px">Payment reference: <input readonly value="${esc(order.paymentRef)}" style="padding:6px;border-radius:6px;border:1px solid #ddd"></div></div></div>` :
+          `<div style="margin:8px 0;padding:10px;border-radius:8px;background:#eaffef;border:1px solid #d8f7d6;display:flex;align-items:center;gap:10px">${gcashIcon}<div>Pay via <strong>GCash</strong> to number: <strong>0917-YYY-YYYY</strong>.<div style="margin-top:8px">Payment reference: <input readonly value="${esc(order.paymentRef)}" style="padding:6px;border-radius:6px;border:1px solid #ddd"></div></div></div>`;
+
+        return `
+          <div class="receipt" style="padding:16px;background:#fff;border:1px solid #e6e6e6;border-radius:8px">
+            <h2>Thank you — your order is confirmed</h2>
+            <div style="color:#666;margin-bottom:12px">Order <strong>${esc(order.id)}</strong> · ${esc(order.date)}</div>
+            <section style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px">
+              <div style="flex:1;min-width:220px">
+                <h4 style="margin:0 0 6px">Customer</h4>
+                <div>${esc(order.customer.name || '')}</div>
+                <div>${esc(order.customer.email || '')}</div>
+                <div>${esc(order.customer.address || '')}</div>
+                <div>Phone: ${esc(order.customer.phone || '')}</div>
+              </div>
+              <div style="min-width:160px">
+                <h4 style="margin:0 0 6px">Summary</h4>
+                <div>Items: ${order.items.length}</div>
+                <div>Total: <strong>₱${Number(order.total).toLocaleString()}</strong></div>
+              </div>
+            </section>
+
+            <div style="margin:8px 0">Payment method: <strong>${esc(order.paymentMethod)}</strong> <span id="paidBadge" style="margin-left:12px;color:green;font-weight:700"></span></div>
+
+            ${paymentInstructions}
+
+            <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center">
+            </div>
+
+            <table class="receipt-table">
+              <thead><tr style="text-align:left"><th></th><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit</th><th style="text-align:right">Line</th></tr></thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <div>
+                <button id="printBtn" style="margin-right:8px;padding:8px 12px;border-radius:8px;border:0;background:#444;color:#fff;">Print Receipt</button>
+                <button id="downloadBtn" style="padding:8px 12px;border-radius:8px;border:0;background:#0a7;color:#fff;">Download JSON</button>
+              </div>
+              <div><a class="continue-btn" href="product3.html">Continue shopping</a></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const form = document.getElementById('theForm');
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const data = new FormData(form);
+        // require paymentRef
+        const paymentRef = (data.get('paymentRef')||'').trim();
+        if(!paymentRef){
+          alert('Please enter a payment reference before placing the order.');
+          const refEl = form.querySelector('input[name="paymentRef"]'); if(refEl) refEl.focus();
+          return;
+        }
+        const customer = Object.fromEntries(data.entries());
+          const order = {
+            id: 'ORD-' + Date.now(),
+            date: new Date().toLocaleString(),
+            customer,
+            items: cart,
+            total: total,
+            paymentMethod: data.get('paymentMethod') || 'Gcash',
+            paymentRef: paymentRef,
+            paid: false
+          };
+
+        // clear cart
+        localStorage.removeItem(KEY);
+
+        // replace root and form with receipt
+        root.innerHTML = '';
+        // persist order list locally (orders_v1)
+        try{
+          const saved = JSON.parse(localStorage.getItem('site_orders_v1'))||[];
+          saved.push(order);
+          localStorage.setItem('site_orders_v1', JSON.stringify(saved));
+        }catch(e){console.warn('could not save order', e)}
+
+        formWrap.innerHTML = renderReceipt(order);
+
+        // wire up print and download
+        document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+        document.getElementById('downloadBtn').addEventListener('click', ()=>{
+          const blob = new Blob([JSON.stringify(order,null,2)],{type:'application/json'});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `order-${order.id}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        });
+
+        // confirmPayment removed: payment is not auto-marked here. Use server-side update or Orders page to mark paid.
+
+        // how-to-pay removed — payment instructions are shown inline in the receipt only.
+      });
+
+    })();
+    </script>
+    <script src="assets/session-widget.js"></script>
+    <script src="assets/blur-bg.js"></script>
+  </body>
+  </html>

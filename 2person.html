@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="2person.css">
+</head>
+<body>
+    <div class="container"></div>
+        <header>
+            <div class="title">PRODUCT LIST</div>
+            <div class="menu">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="product3.html">Product</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+            <div id="session-area" style="margin:8px 16px"></div>
+            <nav class="size-links">
+                <a href="family.html">Family Size</a>
+                <a href="2person.html">2 Person</a>
+                <a href="solo.html">Solo</a>
+                <a href="drinks.html">Drinks</a>
+            </nav>
+            <div class="icon-cart">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7H7.312"/>
+                </svg>
+                <span>0</span>
+            </div>
+        </header>
+    <div id="two-person" style="padding-top:20px;">
+        <div class="panel">
+        <div class="listProduct">
+                <div class="item">
+                    <a href="#two-person"><img src="2 person1.jpg" alt="2 Person 1"></a>
+                    <h3>Pasta allo Scoglio</h3>
+                    <div class="price">₱700</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+                <div class="item">
+                    <a href="#two-person"><img src="2 person2.jpg" alt="2 Person 2"></a>
+                    <h3>Fritto misto di pesce</h3>
+                    <div class="price">₱680</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+                <div class="item">
+                    <a href="#two-person"><img src="2 person3.jpg" alt="2 Person 3"></a>
+                    <h3>Gejang</h3>
+                    <div class="price">₱650</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+                <div class="item">
+                    <a href="#two-person"><img src="2 person4.jpg" alt="2 Person 4"></a>
+                    <h3>Daing na Bangus</h3>
+                    <div class="price">₱720</div>
+                    <button class="addCart">Add to cart</button>
+                </div>
+            </div>
+        </div>
+    
+</body>
+</html>
+
+    <script src="cart.js"></script>
+    <script>
+    document.documentElement.classList.add('js-enabled');
+    window.addEventListener('load', ()=> document.body.classList.add('visible'));
+    document.addEventListener('click', (e)=>{
+        const a = e.target.closest('a');
+        if(!a) return;
+        const href = a.getAttribute('href');
+        if(href && !href.startsWith('http') && href.endsWith('.html')){
+            e.preventDefault();
+            document.body.classList.add('fade-out');
+            setTimeout(()=> window.location = href, 280);
+        }
+    });
+    </script>
+    <script src="assets/session-widget.js"></script>
+    <script src="assets/blur-bg.js"></script>
